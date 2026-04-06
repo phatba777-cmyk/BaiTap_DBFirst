@@ -1,0 +1,43 @@
+﻿@page "/san-pham"
+@using BlazorApp1.Models
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<QuanLyBanHangContext> DbFactory
+
+<PageTitle>Danh sách sản phẩm</PageTitle>
+
+<h3>Danh sách sản phẩm</h3>
+
+@if (sanPhams == null)
+{
+    <p><em>Đang tải dữ liệu...</em></p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tên sản phẩm</th>
+                <th>Giá bán</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sp in sanPhams)
+            {
+                <tr>
+                    <td>@sp.TenSp</td>
+                    <td>@string.Format("{0:N0} VNĐ", sp.GiaBan)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SanPham>? sanPhams;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        sanPhams = await context.SanPhams.ToListAsync();
+    }
+}
